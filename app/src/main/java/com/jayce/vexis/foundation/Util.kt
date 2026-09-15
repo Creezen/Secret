@@ -7,6 +7,8 @@ import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import com.jayce.vexis.client.NetTool
 import com.jayce.vexis.client.NetTool.await
+import com.jayce.vexis.client.TLog
+import com.jayce.vexis.client.TLog.w
 import com.jayce.vexis.client.ThreadTool.runOnIO
 import com.jayce.vexis.client.ThreadTool.runWithBlocking
 import com.jayce.vexis.client.ThreadTool.ui
@@ -127,6 +129,11 @@ object Util {
             val intent = Intent(this, cls)
             onJump?.invoke(intent)
             startActivity(intent)
+        }
+
+        fun Throwable.trace(msg: String = "") {
+            val message = if (msg.isEmpty()) msg else "$msg\n"
+            w("${message}${stackTraceToString()}")
         }
     }
 }

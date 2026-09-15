@@ -350,7 +350,7 @@ class MainActivity :
             R.id.MainMenuSenior -> senior to FRAGMENT_SENIOR
             R.id.MainMenuResource -> fileSheetFragment to FRAGMENT_FILE
             R.id.MainMenuMap -> {
-                val moduleName = "com.jayce.vexis.dynamic.MapFragment"
+                val moduleName = "com.jayce.vexis.map.MapFragment"
                 val fragment = ModuleHelper.getFragment(moduleName) ?: Fragment()
                 fragment to FRAGMENT_MAP
             }

@@ -21,9 +21,6 @@ class DiggerActivity : BaseActivity<ActivityDiggerBinding>() {
     }
 
     private fun initView() = binding.apply {
-//        val name = "com.jayce.vexis.ai.ToolFragment"
-//        val fg = ModuleHelper.getFragment(name) ?: return@apply
-//        replaceFragment(supportFragmentManager, R.id.container, fg, "dynamic")
         ed1.addTextChangedListener(object : TextListener() {
             override fun afterTextChanged(s: Editable?) = diff()
         })
@@ -42,12 +39,4 @@ class DiggerActivity : BaseActivity<ActivityDiggerBinding>() {
         }
         DifferHelper.diff(msg1, msg2)
     }
-
-
-
-
-
-
-
-
 }

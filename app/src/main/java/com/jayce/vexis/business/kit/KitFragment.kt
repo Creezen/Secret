@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.app.ActivityCompat
+import com.jayce.vexis.business.kit.arrow.ArrowActivity
 import com.jayce.vexis.business.kit.book.BookActivity
 import com.jayce.vexis.business.kit.digger.DiggerActivity
 import com.jayce.vexis.business.kit.gomoku.GomokuActivity
@@ -41,6 +42,7 @@ class KitFragment : BaseFragment<WidgetsBinding>() {
             AndroidTool.startActivity("com.jayce.vexis.media.VideoPlayerActivity")
         }
         mountDigger.setOnClickListener { jumpTo(DiggerActivity::class.java) }
+        arrowTrail.setOnClickListener { jumpTo(ArrowActivity::class.java) }
         quickStart.setOnClickListener {
             val targetPackage = "com.DefaultCompany.Myproject"
             val targetClass = "com.unity3d.player.UnityPlayerActivity"

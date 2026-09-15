@@ -19,6 +19,7 @@ import com.jayce.vexis.core.base.BaseAdapter
 import com.jayce.vexis.databinding.DynamicDialogBinding
 import com.jayce.vexis.databinding.DynamicModuleItemLayoutBinding
 import com.jayce.vexis.domain.route.FileService
+import com.jayce.vexis.foundation.Util.Extension.trace
 import com.jayce.vexis.foundation.Util.request
 import com.jayce.vexis.foundation.ui.block.FlexibleDialog
 import com.jayce.vexis.util.util.FileUtil.getFileHashAndHead
@@ -90,7 +91,7 @@ class DynamicAdapter(val context: Context, var list: List<DynamicVO>) : BaseAdap
                         ui { holder.download.visibility = View.GONE }
                     }
                 }
-            }
+            }.onFailure { it.trace("Download file error") }
         }
     }
 
@@ -118,6 +119,7 @@ class DynamicAdapter(val context: Context, var list: List<DynamicVO>) : BaseAdap
     }
 
     private fun download(localLength: Long, file: File, stream: InputStream, onProgressUpdate: suspend (Long) -> Unit) {
+        if (!file.canWrite()) file.setWritable(true)
         val randomAccessFile = RandomAccessFile(file, "rw")
         randomAccessFile.seek(localLength)
         ThreadTool.runOnMulti {

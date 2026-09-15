@@ -55,6 +55,12 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/button_margin_default"
             android:text="@string/mount_digger"/>
+        <Button
+            android:id="@+id/arrowTrail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/button_margin_default"
+            android:text="@string/arrow_trail"/>
     </LinearLayout>
     <TextView
         android:id="@+id/location"

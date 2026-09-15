@@ -204,4 +204,5 @@
     <string name="millis_split">.</string>
     <string name="mount_digger">愚公移山</string>
     <string name="report_user">举报</string>
+    <string name="arrow_trail">箭头消除</string>
 </resources>
