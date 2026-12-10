@@ -21,8 +21,12 @@ class ArticleFragment : BaseFragment<FragmentArticleBinding>() {
     private val adapter by lazy { ArticleAdapter(requireActivity(), list) }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        initView()
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        initView()
     }
 
     private fun initView() = binding.apply {

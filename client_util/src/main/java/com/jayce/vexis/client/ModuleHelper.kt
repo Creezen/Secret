@@ -55,7 +55,6 @@ object ModuleHelper {
                     instance.init()
                 }
             }
-            TLog.d("save class: $className  $instance")
             classMap[className] = instance
         }.onFailure {
             TLog.e("loadAAR error: ${it.message}")

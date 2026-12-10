@@ -19,6 +19,7 @@ import com.jayce.vexis.business.kit.maze.MazeActivity
 import com.jayce.vexis.business.kit.pinyin.PinyinActivity
 import com.jayce.vexis.business.kit.poker.PokerActivity
 import com.jayce.vexis.client.AndroidTool
+import com.jayce.vexis.client.ThreadTool.runOnMain
 import com.jayce.vexis.core.base.BaseFragment
 import com.jayce.vexis.databinding.WidgetsBinding
 import com.jayce.vexis.foundation.Util.Extension.jumpTo
@@ -44,7 +45,7 @@ class KitFragment : BaseFragment<WidgetsBinding>() {
         mountDigger.setOnClickListener { jumpTo(DiggerActivity::class.java) }
         arrowTrail.setOnClickListener { jumpTo(ArrowActivity::class.java) }
         quickStart.setOnClickListener {
-            val targetPackage = "com.DefaultCompany.Myproject"
+            val targetPackage = "com.jayce.vexis.game.puzzle"
             val targetClass = "com.unity3d.player.UnityPlayerActivity"
             jumpTo { component = ComponentName(targetPackage, targetClass) }
         }
@@ -68,7 +69,7 @@ class KitFragment : BaseFragment<WidgetsBinding>() {
                 val address = it[0]
                 val info = "${longitude}\t\t\t\t${latitude}\n" +
                     "${address.getAddressLine(0)}\n"
-                binding.location.text = info
+                runOnMain { binding.location.text = info }
             }
         }
     }

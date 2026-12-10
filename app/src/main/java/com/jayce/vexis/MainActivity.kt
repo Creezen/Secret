@@ -55,6 +55,7 @@ import com.jayce.vexis.core.CoreService
 import com.jayce.vexis.core.base.BaseActivity
 import com.jayce.vexis.core.base.BaseActivity.ActivityCollector.finishAll
 import com.jayce.vexis.databinding.ActivityMainBinding
+import com.jayce.vexis.foundation.OnNavigation
 import com.jayce.vexis.foundation.Util.Extension.jumpTo
 import com.jayce.vexis.foundation.Util.Extension.load
 import com.jayce.vexis.foundation.Util.Extension.onFalse
@@ -82,7 +83,8 @@ import q.rorbin.badgeview.QBadgeView
 class MainActivity :
     BaseActivity<ActivityMainBinding>(),
     DrawerListener,
-    OnNavigationItemSelectedListener {
+    OnNavigationItemSelectedListener,
+    OnNavigation {
 
     private lateinit var scanLauncher: ActivityResultLauncher<ScanOptions>
     private lateinit var loginLauncher: ActivityResultLauncher<Intent>
@@ -92,6 +94,7 @@ class MainActivity :
     private lateinit var emailBadge: Badge
     private lateinit var chatBadge: Badge
     private var fragmentHolder: FragmentHolder? = null
+    private val routerList: ArrayList<String> = arrayListOf()
     private val repository by inject<EventRepository>()
 
     private val connection = object : ServiceConnection {
@@ -187,6 +190,15 @@ class MainActivity :
                 finishAll()
                 return@addCallback
             }
+
+            if (routerList.isNotEmpty()) {
+                val tag = routerList.last()
+                val fragment = fragmentHolder?.getFragment(tag) ?: return@addCallback
+                replaceFragment(fragment, tag)
+                routerList.removeAt(routerList.size - 1)
+                return@addCallback
+            }
+
             FlexibleDialog
                 .flexibleViewNormal(this@MainActivity) {
                     message.text = getString(R.string.confirm_exit)
@@ -303,6 +315,7 @@ class MainActivity :
     override fun onDrawerStateChanged(newState: Int) { /**/ }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
+        routerList.clear()
         binding.toolBarText.text = item.title
         binding.drawerLayout.closeDrawers()
         fragmentHolder?.apply {
@@ -334,6 +347,12 @@ class MainActivity :
         replaceFragment(supportFragmentManager, R.id.frame, fragment, fragmentTag, false, animRes)
     }
 
+    override fun navigationTo(from: String, dest: String) {
+        val fragment = fragmentHolder?.getFragment(dest) ?: return
+        routerList.add(from)
+        replaceFragment(fragment, dest)
+    }
+
     inner class FragmentHolder {
         val feedbackFragment: FeedbackFragment = FeedbackFragment()
         val kitFragment: KitFragment = KitFragment()
@@ -341,6 +360,16 @@ class MainActivity :
         val articleFragment: ArticleFragment = ArticleFragment()
         val senior: PeerFragment = PeerFragment()
         val fileSheetFragment: FileSheetFragment = FileSheetFragment()
+
+        fun getFragment(tag: String): Fragment = when (tag) {
+             FRAGMENT_FEEDBACK ->feedbackFragment
+             FRAGMENT_KIT -> kitFragment
+             FRAGMENT_HISTORY -> historyFragment
+             FRAGMENT_ARTICLE -> articleFragment
+             FRAGMENT_SENIOR -> senior
+             FRAGMENT_FILE -> fileSheetFragment
+            else -> Fragment()
+        }
 
         fun getFragment(id: Int): Pair<Fragment, String> = when (id) {
             R.id.MainMenuFeedback -> feedbackFragment to FRAGMENT_FEEDBACK
