@@ -1,6 +1,8 @@
 package com.jayce.vexis
 
+import android.Manifest
 import android.app.Notification
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.ServiceConnection
@@ -88,6 +90,7 @@ class MainActivity :
 
     private lateinit var scanLauncher: ActivityResultLauncher<ScanOptions>
     private lateinit var loginLauncher: ActivityResultLauncher<Intent>
+    private lateinit var permissionLauncher: ActivityResultLauncher<Array<String>>
     private lateinit var avatarView: ImageView
     private lateinit var emailView: ImageView
     private lateinit var chatMsgView: ImageView
@@ -128,12 +131,17 @@ class MainActivity :
             registerUser(user)
             bindService(Intent(this, CoreService::class.java), connection, BIND_AUTO_CREATE)
         }
+
+        permissionLauncher = getLauncher(getPermission()) {
+            it.entries.forEach { TLog.d("${it.key}  ${it.value}") }
+        }
     }
 
     @Logger(a = "Hello")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         initPage()
+        initPermission()
         adjustWindowMargin()
         test()
     }
@@ -158,6 +166,7 @@ class MainActivity :
     override fun onResume() {
         super.onResume()
         if (!isLogin) return
+        updateMessageCount()
         runOnMain {
             val time = getData(AVATAR_SAVE_TIME, 0L)
             val imageUrl = "${liveUser.userId}.png"
@@ -259,6 +268,13 @@ class MainActivity :
         //  }
     }
 
+    private fun initPermission() {
+        val notificationManager = getSystemService(NotificationManager::class.java)
+        if (notificationManager.areNotificationsEnabled()) return
+        val permission = Manifest.permission.POST_NOTIFICATIONS
+        if (!checkPermission(permission)) permissionLauncher.launch(arrayOf(permission))
+    }
+
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.main_tool_bar, menu)
         return true
@@ -295,7 +311,9 @@ class MainActivity :
         return true
     }
 
-    override fun onDrawerOpened(drawerView: View) {
+    override fun onDrawerOpened(drawerView: View) { updateMessageCount() }
+
+    private fun updateMessageCount() {
         runOnIO {
             val emailNumber = repository.getUnreadMailCount()
             val chatNumber = repository.getUnreadChatCount()

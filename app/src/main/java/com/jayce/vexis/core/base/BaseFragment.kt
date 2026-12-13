@@ -14,6 +14,10 @@ abstract class BaseFragment<K : ViewBinding> : Fragment(), Common<K> {
         return layoutInflater
     }
 
+    fun checkPermission(permission: String): Boolean {
+        return activity?.let { checkPermission(it, permission) } ?: false
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         registerLauncher()

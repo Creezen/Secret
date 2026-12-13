@@ -14,6 +14,8 @@ abstract class BaseActivity<K : ViewBinding> : AppCompatActivity(), Common<K> {
         return layoutInflater
     }
 
+    fun checkPermission(permission: String) = checkPermission(this, permission)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding.root.fitsSystemWindows = true
