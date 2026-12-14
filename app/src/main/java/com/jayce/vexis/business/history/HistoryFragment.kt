@@ -9,7 +9,6 @@ import androidx.core.view.doOnLayout
 import com.jayce.vexis.business.history.api.OnOptionClickListener
 import com.jayce.vexis.client.AndroidTool.msg
 import com.jayce.vexis.client.AndroidTool.toast
-import com.jayce.vexis.client.TLog
 import com.jayce.vexis.client.ThreadTool.runOnIO
 import com.jayce.vexis.client.ThreadTool.runOnMain
 import com.jayce.vexis.client.ThreadTool.runOnMulti

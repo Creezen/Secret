@@ -8,6 +8,9 @@ import com.jayce.vexis.client.AndroidTool.toast
 import com.jayce.vexis.R
 import com.jayce.vexis.core.base.BaseAdapter
 import com.jayce.vexis.databinding.SeniorAdviceBinding
+import com.jayce.vexis.foundation.OnNavigation
+import com.jayce.vexis.util.Config.FRAGMENT_FILE
+import com.jayce.vexis.util.Config.FRAGMENT_SENIOR
 import com.jayce.vexis.util.vo.PeerVO
 
 class PeerAdapter(
@@ -46,6 +49,7 @@ class PeerAdapter(
             holder.resource.setImageResource(R.drawable.file_resource)
             holder.resource.setOnClickListener {
                 "点我获取资源".toast()
+                (context as? OnNavigation)?.navigationTo(FRAGMENT_SENIOR, FRAGMENT_FILE)
             }
 
             holder.love.setImageResource(R.drawable.support_blank_clicked)

@@ -38,6 +38,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="start"
+        android:layout_marginStart="-64dp"
         app:headerLayout="@layout/main_head"
         app:menu="@menu/main"
         android:background="@mipmap/main_background"/>

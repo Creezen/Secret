@@ -141,6 +141,8 @@ class FlexibleDialog<T : ViewBinding>(
         return this
     }
 
+    fun show(width: Int, height: Int) = show(FlexibleSize(width, height))
+
     fun show(flexibleSize: FlexibleSize? = null): FlexibleDialog<T> {
         if (dialog == null) {
             dialog = builder.create()
@@ -158,6 +160,8 @@ class FlexibleDialog<T : ViewBinding>(
             }
             if (flexibleSize.width == -1 && flexibleSize.height == -1) {
                 setLayout(defaultSize.width, defaultSize.height)
+            } else if(flexibleSize.width == -2 && flexibleSize.height == -2) {
+                setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
             } else {
                 setLayout(flexibleSize.width.toFloat().dpToPx().toInt(), LayoutParams.WRAP_CONTENT)
             }
