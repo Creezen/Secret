@@ -6,6 +6,8 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.Period
 import java.time.ZoneId
+import java.time.ZoneOffset
+import java.util.Locale
 
 data class TimeBO(
     var year: Int,
@@ -21,6 +23,13 @@ data class TimeBO(
         private const val TIME_OFFSET = 62167248343000L
 
         fun totalMilliSecond(timeStamp: Long) = timeStamp + TIME_OFFSET
+
+        fun fromTimeStamp(timeStamp: Long): TimeBO {
+            val time = timeStamp / 1000
+            val timeOffset = ZoneOffset.ofHours(8)
+            val localDateTime = LocalDateTime.ofEpochSecond(time, 0, timeOffset)
+            return fromLocalDateTime(localDateTime)
+        }
 
         fun zero() = TimeBO(1, 1, 1, 0, 0, 0, 0, 0)
 

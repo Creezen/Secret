@@ -7,10 +7,9 @@ import android.util.AttributeSet
 import android.view.View
 import com.jayce.vexis.R
 import com.jayce.vexis.client.AndroidTool.adjustTextSize
+import com.jayce.vexis.client.TLog
 import com.jayce.vexis.domain.bo.TimeBO
 import com.jayce.vexis.domain.enums.TimeLevel
-import com.jayce.vexis.util.Config.BASE_FACTOR_TWELVE
-import com.jayce.vexis.util.Config.DAY
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -20,12 +19,15 @@ class TimeAxis(context: Context, attributeSet: AttributeSet) : View(context, att
         private const val MIN_UNIT = 50
     }
 
+    var onDrawFinish: (() -> Unit)? = null
     private var maxUnitCount: Int = 0
     private var startTime: TimeBO = TimeBO.zero()
     private var endTime: TimeBO = TimeBO.now()
     private var period: Pair<TimeBO, Long> = TimeBO.zero() to 0L
-    private var timeLevel: TimeLevel = TimeLevel.LEVEL_TEN_MICRO_SECOND
-    private var whiteSpace: Long = 0
+    var timeLevel: TimeLevel = TimeLevel.LEVEL_TEN_MICRO_SECOND
+    var unitSize: Float = 0f
+    var whiteSpace: Float = 0f
+    var contentHeight: Float = 0f
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val paintBold = Paint(paint).apply {
@@ -45,24 +47,37 @@ class TimeAxis(context: Context, attributeSet: AttributeSet) : View(context, att
         invalidate()
     }
 
+    fun addOnDrawFinish(callback: () -> Unit) {
+        onDrawFinish = callback
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        initDrawLevel()
         drawAxis(canvas)
+        onDrawFinish?.invoke()
     }
 
     private fun drawAxis(canvas: Canvas) {
-        initDrawLevel()
-        val count = getCountByLevel(timeLevel)
-        val unitSize = (height / count).toInt()
+        val floatHeight = height.toFloat()
+        val count = timeLevel.getCountByPeriod(period).first
+        unitSize = (floatHeight / count).toInt().toFloat()
         val widthUint = measuredWidth * 0.15f
         val widthUnitLong = measuredWidth * 0.3f
-        val contentHeight = unitSize * count
-        whiteSpace = height - contentHeight
+        contentHeight = unitSize * count
+        whiteSpace = floatHeight - contentHeight
+        while (unitSize < whiteSpace) {
+            if (0.001 * count > whiteSpace) break
+            unitSize += 0.001f
+            contentHeight = unitSize * count
+            whiteSpace = floatHeight - contentHeight
+        }
         canvas.drawRect(0f, 0f, width.toFloat(), whiteSpace * 0.5f, rectPaint)
         canvas.drawRect(0f, height - whiteSpace * 0.5f, width.toFloat(), height.toFloat(), rectPaint)
-        val startPixel = (whiteSpace * 0.5 + getStartPercent() * contentHeight).toInt()
+        val startPixel = (whiteSpace * 0.5 + getStartPercent() * contentHeight).toFloat()
         val timeCopy = startTime.copy().round(timeLevel)
-        for (i in startPixel until height step unitSize) {
+        for (index in 0 until count) {
+            val i = startPixel + unitSize * index
             if ((i + whiteSpace * 0.5) > height) return
             val pair = timeLevel.levelTitle(timeCopy)
             val title = pair.first
@@ -81,55 +96,18 @@ class TimeAxis(context: Context, attributeSet: AttributeSet) : View(context, att
             val margin = measuredWidth * 0.4f - textPaint.measureText(title)
             canvas.drawText(title, widthUnitLong + margin * 0.5f, i + textPaint.textSize * 0.4f, textPaint)
 
-            canvas.drawLine(0f, i.toFloat(), drawWidth, i.toFloat(), drawPaint)
-            canvas.drawLine(width - drawWidth, i.toFloat(), width.toFloat(), i.toFloat(), drawPaint)
+            canvas.drawLine(0f, i, drawWidth, i, drawPaint)
+            canvas.drawLine(width - drawWidth, i, width.toFloat(), i, drawPaint)
 
             timeLevel.plus(timeCopy, timeLevel.plusFactor.toLong())
         }
     }
 
     private fun initDrawLevel() {
+        timeLevel = TimeLevel.LEVEL_TEN_MICRO_SECOND
         maxUnitCount = height / MIN_UNIT
         period = endTime.diff(startTime)
-        updateLevel()
-    }
-
-    private fun updateLevel() {
-        timeLevel = TimeLevel.LEVEL_TEN_MICRO_SECOND
-        while (timeLevel < TimeLevel.LEVEL_NONE) {
-            val count = getCountByLevel(timeLevel)
-            if (count <= maxUnitCount) return
-            timeLevel = TimeLevel.of(timeLevel.nextLevel)
-        }
-    }
-
-    private fun getCountByLevel(level: TimeLevel): Long {
-        val periodDate = period.first
-        val periodMillis = period.second
-        val mod = when {
-            level < TimeLevel.LEVEL_YEAR -> if (periodMillis % level.duration > 0) 1 else 0
-            level == TimeLevel.LEVEL_YEAR -> if (periodMillis % DAY > 0) 1 else 0
-            level > TimeLevel.LEVEL_YEAR -> {
-                val sum = periodDate.year % level.duration +
-                    periodDate.month +
-                    periodDate.day +
-                    periodDate.hour +
-                    periodDate.second +
-                    periodDate.milliSecond +
-                    periodDate.microSecond
-                if (sum != 0L) 1 else 0
-            }
-            else -> 0
-        }
-        val count = when {
-            level < TimeLevel.LEVEL_YEAR -> periodMillis / level.duration + mod
-            level == TimeLevel.LEVEL_YEAR -> {
-                (periodDate.year * BASE_FACTOR_TWELVE + periodDate.month + mod).toLong()
-            }
-            level > TimeLevel.LEVEL_YEAR -> periodDate.year / level.duration + mod
-            else -> 0
-        }
-        return count
+        timeLevel = timeLevel.updateLevel(maxUnitCount, period)
     }
 
     private fun getStartPercent(): Double {

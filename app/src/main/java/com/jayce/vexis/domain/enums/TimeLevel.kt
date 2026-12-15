@@ -1,8 +1,10 @@
 package com.jayce.vexis.domain.enums
 
+import com.jayce.vexis.domain.bo.TimeBO
 import com.jayce.vexis.util.Config.BASE_FACTOR_HUNDRED
 import com.jayce.vexis.util.Config.BASE_FACTOR_ONE
 import com.jayce.vexis.util.Config.BASE_FACTOR_TEN
+import com.jayce.vexis.util.Config.BASE_FACTOR_TWELVE
 import com.jayce.vexis.util.Config.DAY
 import com.jayce.vexis.util.Config.HOUR
 import com.jayce.vexis.util.Config.MICRO_SECOND
@@ -25,7 +27,6 @@ import com.jayce.vexis.util.Config.TIME_LEVEL_YEAR
 import com.jayce.vexis.util.Config.YEAR_BASE
 import com.jayce.vexis.util.Config.YEAR_BASE_HUNDRED
 import com.jayce.vexis.util.Config.YEAR_BASE_TEN
-import com.jayce.vexis.domain.bo.TimeBO
 
 enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int) {
 
@@ -45,6 +46,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusMicro(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return 1.0f
+        }
     },
 
     LEVEL_HUNDRED_MICRO_SECOND(BASE_FACTOR_TEN * MICRO_SECOND, BASE_FACTOR_TEN, TIME_LEVEL_MILLI_SECOND){
@@ -65,6 +70,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusMicro(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.microSecond / 10f
+        }
     },
 
     LEVEL_MILLI_SECOND(BASE_FACTOR_HUNDRED * MICRO_SECOND, BASE_FACTOR_HUNDRED, TIME_LEVEL_TEN_MILLI_SECOND){
@@ -82,6 +91,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusMicro(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.microSecond / 100f
+        }
     },
 
     LEVEL_TEN_MILLI_SECOND(MILLI_SECOND, BASE_FACTOR_ONE, TIME_LEVEL_HUNDRED_MILLI_SECOND){
@@ -105,6 +118,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusMillis(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.microSecond / 1000f
+        }
     },
 
     LEVEL_HUNDRED_MILLI_SECOND(BASE_FACTOR_TEN * MILLI_SECOND, BASE_FACTOR_TEN, TIME_LEVEL_SECOND){
@@ -125,6 +142,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusMillis(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.milliSecond / 10f
+        }
     },
 
     LEVEL_SECOND(BASE_FACTOR_HUNDRED * MILLI_SECOND, BASE_FACTOR_HUNDRED, TIME_LEVEL_MINUTE){
@@ -145,6 +166,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusMillis(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.milliSecond / 100f
+        }
     },
 
     LEVEL_MINUTE(SECOND, BASE_FACTOR_ONE, TIME_LEVEL_HOUR){
@@ -168,6 +193,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusSecond(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.milliSecond / 1000f
+        }
     },
 
     LEVEL_HOUR(MINUTE, BASE_FACTOR_ONE, TIME_LEVEL_DAY){
@@ -191,6 +220,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusMinute(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.second / 60f
+        }
     },
 
     LEVEL_DAY(HOUR, BASE_FACTOR_ONE, TIME_LEVEL_MONTH){
@@ -214,6 +247,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusHour(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.minute / 60f
+        }
     },
 
     LEVEL_MONTH(DAY, BASE_FACTOR_ONE, TIME_LEVEL_YEAR){
@@ -237,6 +274,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusDay(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.hour / 24f
+        }
     },
 
     LEVEL_YEAR(-1, BASE_FACTOR_ONE, TIME_LEVEL_TEN_YEAR){
@@ -260,6 +301,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusMonth(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.day / 30f
+        }
     },
 
     LEVEL_TEN_YEAR(YEAR_BASE, BASE_FACTOR_ONE, TIME_LEVEL_HUNDRED_YEAR){
@@ -283,6 +328,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusYear(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return time.month / 12f
+        }
     },
 
     LEVEL_HUNDRED_YEAR(YEAR_BASE_TEN, BASE_FACTOR_TEN, TIME_LEVEL_THOUSAND_YEAR){
@@ -303,6 +352,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusYear(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return (time.year % 10) / 10f
+        }
     },
 
     LEVEL_THOUSAND_YEAR(YEAR_BASE_HUNDRED, BASE_FACTOR_HUNDRED, -1){
@@ -323,6 +376,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         }
 
         override fun plus(time: TimeBO, num: Long) = time.plusYear(num)
+
+        override fun getPercent(time: TimeBO): Float {
+            return (time.year % 100) / 100f
+        }
     },
 
     LEVEL_NONE(-1, -1, -1) {
@@ -331,6 +388,10 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
         override fun roundTime(time: TimeBO) = time
 
         override fun plus(time: TimeBO, num: Long) { /**/ }
+
+        override fun getPercent(time: TimeBO): Float {
+            return 0f
+        }
     };
 
     /**
@@ -349,6 +410,56 @@ enum class TimeLevel(val duration: Long, val plusFactor: Int, val nextLevel: Int
      * @param num: 需要添加的值
      */
     abstract fun plus(time: TimeBO, num: Long)
+
+    /**
+     * @param time: 需要计算的时间
+     * @return 时间在当前level下的百分比
+     */
+    abstract fun getPercent(time: TimeBO): Float
+
+    fun getCountOfTime(startTime: TimeBO, endTime: TimeBO) = getCountByPeriod(endTime.diff(startTime))
+
+    fun getCountByPeriod(period: Pair<TimeBO, Long>): Pair<Long, Int> {
+        val periodDate = period.first
+        val periodMillis = period.second
+        val mod = when {
+            this < LEVEL_YEAR -> if (periodMillis % duration > 0) 1 else 0
+            this == LEVEL_YEAR -> if (periodMillis % DAY > 0) 1 else 0
+            this > LEVEL_YEAR -> {
+                val sum = periodDate.year % duration +
+                        periodDate.month +
+                        periodDate.day +
+                        periodDate.hour +
+                        periodDate.second +
+                        periodDate.milliSecond +
+                        periodDate.microSecond
+                if (sum != 0L) 1 else 0
+            }
+            else -> 0
+        }
+        val count = when {
+            this < LEVEL_YEAR -> periodMillis / duration + mod
+            this == LEVEL_YEAR -> {
+                (periodDate.year * BASE_FACTOR_TWELVE + periodDate.month + mod).toLong()
+            }
+            this > LEVEL_YEAR -> periodDate.year / duration + mod
+            else -> 0
+        }
+        return count to mod
+    }
+
+    fun updateLevel(startTime: TimeBO, endTime: TimeBO, maxCount: Int) =
+        updateLevel(maxCount, endTime.diff(startTime))
+
+    fun updateLevel(maxCount: Int, period: Pair<TimeBO, Long>): TimeLevel {
+        var level = this
+        while (level < LEVEL_NONE) {
+            val count = level.getCountByPeriod(period).first
+            if (count <= maxCount) return level
+            level = TimeLevel.of(level.nextLevel)
+        }
+        return level
+    }
 
     companion object {
         fun of(level: Int) = entries[level]

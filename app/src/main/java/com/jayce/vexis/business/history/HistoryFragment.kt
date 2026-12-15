@@ -66,7 +66,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>(), OnOptionClickLis
     private fun updateSize() {
         binding.root.post {
             rootHeight = binding.root.measuredHeight
-            rootWidth = binding.root.width
+            rootWidth = binding.root.measuredWidth
         }
     }
 
@@ -82,6 +82,13 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>(), OnOptionClickLis
         optionPanel.init(this@HistoryFragment, viewModel)
         left.setOnMomentClick { showMomentDialog(it) }
         left.init(viewModel.startTime, viewModel.endTime)
+        axis.addOnDrawFinish {
+            left.topMargin = axis.whiteSpace
+            left.contentHeight = axis.contentHeight
+            left.timeLevel = axis.timeLevel
+            left.unitSize = axis.unitSize
+            left.invalidate()
+        }
         floatingBtn.setOnClickListener {
             val ctx = activity ?: return@setOnClickListener
             FlexibleDialog.flexibleView<DialogTimelineBinding>(ctx)
@@ -132,7 +139,7 @@ class HistoryFragment : BaseFragment<FragmentHistoryBinding>(), OnOptionClickLis
     override fun onScaleChange() {
         val axis = binding.axis
         val param = axis.layoutParams
-        param.height = rootWidth * viewModel.scale
+        param.height = rootHeight * viewModel.scale
         axis.layoutParams = param
         updateDrag()
     }
